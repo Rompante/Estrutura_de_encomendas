@@ -7,11 +7,6 @@ Base = declarative_base()
 Session = sessionmaker(bind=db, autocommit=False)
 session = Session() 
 
-@event.listens_for(db, "connect")
-def eneble_foreign(dbapi_connection, connection_record):
-    cursor = dbapi_connection.cursor()
-    cursor.execute("PRAGMA foreign_keys=ON")
-    cursor.close()
 
 
 # Cliente: id, nome, email, telemovel
