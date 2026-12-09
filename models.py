@@ -1,11 +1,14 @@
-from sqlalchemy import create_engine, Column, Integer, String, Boolean, DateTime
+from sqlalchemy import create_engine, event, Column, Integer, String, Boolean, DateTime,ForeignKey, Float
 from sqlalchemy.orm import  sessionmaker, declarative_base
 
 db = create_engine('sqlite:///encomendas.db')
 Base = declarative_base()
 
-Session = sessionmaker(bind=db, autocommit=False)
-session = Session() 
+@event.listens_for(db,"connect")
+def enable_foreign_keys(dbapi_connection,connection_record):
+    cursor = dbapi_connection.cursor() 
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
 
 
 
@@ -41,33 +44,58 @@ class Cliente(Base):
         self.email = email
         self.telemovel = telemovel
     def __str__(self):
-        return f"Cliente(id={self.id}, nome='{self.nome}', email='{self.email}', telemovel='{self.telemovel}')"
+        return f"nome='{self.nome}', email='{self.email}', telemovel='{self.telemovel}')"
 
 class Produto(Base):
     __tablename__ = 'produtos'
 
     id = Column("id", Integer, primary_key=True, autoincrement=True)
-    nome = Column("nome", String(100), nullable=False)
+    produto = Column("produto", String(100), nullable=False)
     descricao = Column("descricao", String(255), nullable=False)
-    preco = Column("preco", Integer, nullable=False)
+    preco = Column("preco", Float(precision=2), nullable=False)
     stock = Column("stock", Integer, default=100)
 
-    def __init__(self, nome, descricao, preco):
-        self.nome = nome
+    def __init__(self, produto, descricao, preco, stock=100):
+        self.produto = produto
         self.descricao = descricao
         self.preco = preco
-        self.stock = 100
+        self.stock = stock
+
+    def __str__(self):
+        return f"produto='{self.produto}', descricao='{self.descricao}', preco={self.preco}, stock={self.stock})"
 
 
 class Encomenda(Base):
     __tablename__ = 'encomendas'
 
     id = Column("id", Integer, primary_key=True, autoincrement=True)
+    cliente = Column("cliente_id", Integer, nullable=False)
     data = Column("data", DateTime, nullable=False)
-    cliente_id = Column("cliente_id", Integer, nullable=False)
     estado = Column("estado", String(20), default="Pendente")
 
     def __init__(self, data, cliente_id):
         self.data = data
         self.cliente_id = cliente_id
-        self.estado = "Pendente"
+        self.estado ="Pendente"
+    # A encomenda poderá estar em 3 estados: Pendente, Em execução e Concluída.
+    def __str__(self):
+        return f"Encomenda do cliente {self.cliente}, estado='{self.estado}')"
+
+
+class LinhaEncomenda(Base):
+    __tablename__ = 'linhas_encomenda'
+
+    id = Column("id", Integer, primary_key=True, autoincrement=True)
+    encomenda_id = Column("encomenda_id", ForeignKey("encomendas.id"))
+    produto = Column("produto", ForeignKey("produtos.id"))
+    preco_unitario = Column("preco_unitario", Float(precision=2), nullable=False)
+    qtde = Column("quantidade", Integer)
+
+    def __init__(self, qtde, preco_unitario, encomenda_id, produto):
+        self.qtde = qtde
+        self.preco_unitario = preco_unitario
+        self.encomenda_id = encomenda_id
+        self.produto = produto
+
+    def __str__(self):
+        return f"quantidade={self.qtde}, preco_unitario={self.preco_unitario}, encomenda_id={self.encomenda_id}, produto_id={self.produto})"
