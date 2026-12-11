@@ -44,7 +44,7 @@ class Cliente(Base):
         self.email = email
         self.telemovel = telemovel
     def __str__(self):
-        return f"nome='{self.nome}', email='{self.email}', telemovel='{self.telemovel}')"
+        return f"nome='{self.nome}', email='{self.email}', telemovel='{self.telemovel}'"
 
 class Produto(Base):
     __tablename__ = 'produtos'
@@ -62,7 +62,7 @@ class Produto(Base):
         self.stock = stock
 
     def __str__(self):
-        return f"produto='{self.produto}', descricao='{self.descricao}', preco={self.preco}, stock={self.stock})"
+        return f"produto='{self.produto}', descricao='{self.descricao}', preco={self.preco}, stock={self.stock}"
 
 
 class Encomenda(Base):
@@ -79,7 +79,7 @@ class Encomenda(Base):
         self.estado ="Pendente"
     # A encomenda poderá estar em 3 estados: Pendente, Em execução e Concluída.
     def __str__(self):
-        return f"Encomenda do cliente {self.cliente}, estado='{self.estado}')"
+        return f"Encomenda do cliente {self.cliente}, estado='{self.estado}'"
 
 
 class LinhaEncomenda(Base):
