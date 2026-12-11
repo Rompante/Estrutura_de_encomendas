@@ -1,5 +1,6 @@
-from sqlalchemy import create_engine, event, Column, Integer, String, Boolean, DateTime,ForeignKey, Float
+from sqlalchemy import create_engine, event, Column, Integer, String, DateTime,ForeignKey, Float
 from sqlalchemy.orm import  sessionmaker, declarative_base
+import json
 
 db = create_engine('sqlite:///encomendas.db')
 Base = declarative_base()
@@ -73,14 +74,27 @@ class Encomenda(Base):
     data = Column("data", DateTime, nullable=False)
     estado = Column("estado", String(20), default="Pendente")
 
-    def __init__(self, data, cliente_id):
+    def __init__(self, data, cliente_id, estado="Pendente"):
         self.data = data
-        self.cliente_id = cliente_id
-        self.estado ="Pendente"
+        self.cliente = cliente_id
+        self.estado = estado
     # A encomenda poderá estar em 3 estados: Pendente, Em execução e Concluída.
     def __str__(self):
         return f"Encomenda do cliente {self.cliente}, estado='{self.estado}'"
 
+    def json(self):
+        return {
+            "data_encomenda": self.data_encomenda,
+            "cliente": self.cliente,
+        }
+
+    @classmethod
+    def estado_em_execucao(cls):
+        Session = sessionmaker()
+        with Session(bind=db) as session:
+            sql = session.query(cls).filter(cls.estado == "Em execução")
+            lista_encomendas = []
+            
 
 class LinhaEncomenda(Base):
     __tablename__ = 'linhas_encomenda'
