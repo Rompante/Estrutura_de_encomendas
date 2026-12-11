@@ -61,11 +61,11 @@ class Produto(Base):
 
     linhas_encomenda = relationship("LinhaEncomenda", back_populates="produto")
 
-    def __init__(self, nome, descricao, preco, stock=100):
+    def __init__(self, nome, descricao, preco):
         self.nome = nome
         self.descricao = descricao
         self.preco = preco
-        self.stock = stock
+        self.stock = 100
 
     def __str__(self):
         return (
